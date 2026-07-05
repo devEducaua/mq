@@ -62,8 +62,8 @@ see folders in the mpd music directory.
 if no PATH is provided, the root is used.
 
 .TP 
-.B add PATH
-add songs or folders from the music directory. if PATH begins with ":" it will be treated as an alias.
+.B add [--no-alias] PATH
+add songs or folders from the music directory. if PATH begins with ":" and the flag "no-alias" are not passed, it will be treated as an alias.
 
 .TP 
 .B list, ls
@@ -124,6 +124,10 @@ marks the expression as negative.
 .TP
 .B --sensitive, -s
 make the filter case sensitive.
+
+.TP
+.B --no-alias, -n
+assume that PATH is not an alias.
 
 .SH EXAMPLES
 

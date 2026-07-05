@@ -61,10 +61,19 @@ func parseCommandLineArguments(argv []string) error {
 			return errors.New("command add needs a argument: URI");
 		}
 
-		var uri string = argv[1];
-		if strings.HasPrefix(uri, ":") {
-			arg := argv[1][1:]
-			uri, err = commands.ReadAlias(arg);
+		f := make(flags.Flags);
+
+		var noAlias bool;
+
+		f.Var("no-alias", "n", &noAlias);
+
+		if err := f.Parse(argv); err != nil {
+			return err;
+		}
+
+		var uri string = argv[len(argv)-1];
+		if !noAlias && strings.HasPrefix(uri, ":") {
+			uri, err = commands.ReadAlias(uri[1:]);
 			if err != nil {
 				return err;
 			}
