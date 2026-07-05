@@ -395,3 +395,28 @@ func AddAlias(original, alias string) error {
 	return nil;
 }
 
+
+func ListAliases() error {
+	aliasFile, err := GetAliasFile();
+	if err != nil {
+		return err;
+	}
+
+	dat, err := os.ReadFile(aliasFile);
+	if err != nil {
+		return err;
+	}
+
+	lines := strings.Split(string(dat), "\n");
+
+	for i := range lines {
+		line := strings.TrimSpace(lines[i]);
+		if line == "" {
+			continue;
+		}
+		parts := strings.SplitN(line, "::", 2);
+		fmt.Printf("%v -> %v\n", parts[0], parts[1]);
+	}
+	return nil;
+}
+

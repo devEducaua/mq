@@ -75,8 +75,8 @@ move's a track or a range of tracks to an determinated id.
 FROM can be an id or a range.
 
 .TP
-.B alias FROM TO
-add a new alias for an directory.
+.B alias [--list] [--add FROM TO]
+manipulate aliases.
 
 .TP 
 .B delete, del ID
@@ -128,6 +128,14 @@ make the filter case sensitive.
 .TP
 .B --no-alias, -n
 assume that PATH is not an alias.
+
+.TP
+.B --add, -a FROM TO
+add a new alias.
+
+.TP
+.B --list, -l
+list aliases.
 
 .SH EXAMPLES
 

@@ -149,13 +149,35 @@ func parseCommandLineArguments(argv []string) error {
 		value := argv[len(argv)-1];
 		err = commands.Find(tag, expr, value, caseSensitive, not);
 	case "alias":
-		if len(argv) < 3 {
-			return fmt.Errorf("command `%v` needs two arguments: `from` and `to` ", command);
-		}
-		original := argv[1];
-		alias := argv[2];
 
-		err = commands.AddAlias(original, alias);
+		f := make(flags.Flags);
+
+		var (
+			add bool
+			list bool
+		)
+
+		f.Var("add", "a", &add);
+		f.Var("list", "l", &list);
+
+		if err := f.Parse(argv); err != nil {
+			return err;
+		}
+
+		switch {
+		case add:
+			if len(argv) < 3 {
+				return fmt.Errorf("command `%v --add` needs two arguments: `from` and `to` ", command);
+			}
+			original := argv[2];
+			alias := argv[3];
+
+			err = commands.AddAlias(original, alias);
+		case list:
+			err = commands.ListAliases();
+		default:
+			return fmt.Errorf("alias need or `--add` or `--list`"); // TODO: put error here.
+		}
 	case "plain":
 		if len(argv) < 2 {
 			return fmt.Errorf("command `%v` needs a arguments: request", command);
