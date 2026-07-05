@@ -63,7 +63,7 @@ if no PATH is provided, the root is used.
 
 .TP 
 .B add PATH
-add songs or folders from the music directory.
+add songs or folders from the music directory. if PATH begins with ":" it will be treated as an alias.
 
 .TP 
 .B list, ls
@@ -73,6 +73,10 @@ print's the queue.
 .B move, mv FROM TO
 move's a track or a range of tracks to an determinated id.
 FROM can be an id or a range.
+
+.TP
+.B alias FROM TO
+add a new alias for an directory.
 
 .TP 
 .B delete, del ID
@@ -147,3 +151,6 @@ move a range of files in the queue.
 .I ~/.config/mq/config
 configuration file.
 
+.TP
+.I ~/.config/mq/alias
+aliases file.
