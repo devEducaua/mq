@@ -149,7 +149,6 @@ func parseCommandLineArguments(argv []string) error {
 		value := argv[len(argv)-1];
 		err = commands.Find(tag, expr, value, caseSensitive, not);
 	case "alias":
-
 		f := make(flags.Flags);
 
 		var (
