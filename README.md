@@ -24,13 +24,22 @@ basic usage:
 mq list
 
 # to add a new song.
-mq add example/song.mp3
+mq add example/some/song.mp3
 
 # to see a directory in the mpd music directory.
 mq see example
 
-# write's the albumart to a file, and run a notification script everytime the song changes.
+# add a new alias
+mq alias --add example/some es
+
+# use an alias on add
+mq add :es
+
+# write's the albumart to `/tmp/cover.jpg", and run a notification script everytime the song changes.
 mq albumart --notify
+
+# write's the albumart to `some.jpg" every song change.
+mq albumart --output ./some.jpg
 
 # opens man page.
 mq --help
