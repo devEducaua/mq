@@ -1,13 +1,14 @@
 package main
 
 import (
-	"os"
-	"fmt"
 	"errors"
+	"fmt"
 	"mq/internal/commands"
 	"mq/internal/config"
 	"mq/internal/flags"
 	"mq/internal/mpd"
+	"os"
+	"strings"
 )
 
 func main() {
@@ -59,7 +60,17 @@ func parseCommandLineArguments(argv []string) error {
 		if len(argv) < 2 {
 			return errors.New("command add needs a argument: URI");
 		}
-		uri := mpd.EscapeMpd(argv[1]);
+
+		var uri string = argv[1];
+		if strings.HasPrefix(uri, ":") {
+			arg := argv[1][1:]
+			uri, err = commands.ReadAlias(arg);
+			if err != nil {
+				return err;
+			}
+		}
+
+		uri = mpd.EscapeMpd(uri);
 		req := fmt.Sprintf("add %v", uri);
 		err = mpd.RequestWithoutResponse(req);
 	case "see":
@@ -128,6 +139,14 @@ func parseCommandLineArguments(argv []string) error {
 
 		value := argv[len(argv)-1];
 		err = commands.Find(tag, expr, value, caseSensitive, not);
+	case "alias":
+		if len(argv) < 3 {
+			return fmt.Errorf("command `%v` needs two arguments: `from` and `to` ", command);
+		}
+		original := argv[1];
+		alias := argv[2];
+
+		err = commands.AddAlias(original, alias);
 	case "plain":
 		if len(argv) < 2 {
 			return fmt.Errorf("command `%v` needs a arguments: request", command);

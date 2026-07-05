@@ -323,3 +323,60 @@ func Find(tag, expr, value string, caseSensitive, not bool) error {
 	return nil;
 }
 
+func ReadAlias(alias string) (string, error) {
+	aliasFile := "./alias";
+	dat, err := os.ReadFile(aliasFile);
+	if err != nil {
+		return "", err;
+	}
+
+	lines := strings.Split(string(dat), "\n");
+
+	for i := range lines {
+		line := strings.TrimSpace(lines[i]);
+		if line == "" {
+			continue;
+		}
+		parts := strings.SplitN(line, "::", 2);
+		if strings.TrimSpace(parts[0]) == alias {
+			return strings.TrimSpace(parts[1]), nil;
+		}
+	}
+
+	return "", fmt.Errorf("alias: `%v` not found", alias);
+}
+
+func AddAlias(original, alias string) error {
+	aliasFile := "./alias";
+
+	if strings.Contains(alias, "::") {
+		return fmt.Errorf("aliases cannot contain `::`");
+	}
+
+	f, err := os.OpenFile(aliasFile,os.O_CREATE|os.O_APPEND|os.O_RDWR, 0644);
+	if err != nil {
+		return err;
+	}
+	defer f.Close();
+
+	scanner := bufio.NewScanner(f);
+
+	for scanner.Scan() {
+		current := strings.TrimSpace(scanner.Text());
+		if current == "" {
+			continue;
+		}
+		parts := strings.SplitN(current, "::", 2);
+		if strings.TrimSpace(parts[0]) == alias {
+			return fmt.Errorf("alias already in use: `%v`", alias);
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return err;
+	}
+
+	fmt.Fprintf(f, "%s :: %s\n", alias, original);
+
+	return nil;
+}
+
