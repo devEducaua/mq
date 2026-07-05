@@ -323,8 +323,20 @@ func Find(tag, expr, value string, caseSensitive, not bool) error {
 	return nil;
 }
 
+func GetAliasFile() (string, error) {
+	base, err := config.GetBaseDir();
+	if err != nil {
+		return "", err;
+	}
+	return filepath.Join(base, "alias"), nil;
+}
+
 func ReadAlias(alias string) (string, error) {
-	aliasFile := "./alias";
+	aliasFile, err := GetAliasFile();
+	if err != nil {
+		return "", err;
+	}
+
 	dat, err := os.ReadFile(aliasFile);
 	if err != nil {
 		return "", err;
@@ -347,9 +359,12 @@ func ReadAlias(alias string) (string, error) {
 }
 
 func AddAlias(original, alias string) error {
-	aliasFile := "./alias";
+	aliasFile, err := GetAliasFile();
+	if err != nil {
+		return err;
+	}
 
-	if strings.Contains(alias, "::") {
+	if strings.Contains(aliasFile, "::") {
 		return fmt.Errorf("aliases cannot contain `::`");
 	}
 
