@@ -6,13 +6,13 @@ TARGET = mq
 TARGETDIR = bin
 MANPAGE = mq.1
 
-SRCS = $(wildcard *go)
+SRCS = $(shell fd -e go)
 
 all: $(TARGET)
 
 $(TARGET): $(SRCS)
 	mkdir -p $(TARGETDIR)
-	go build -o $(TARGETDIR)/$@ .
+	go build -o $(TARGETDIR)/$@ cmd/main.go
 
 install:
 	cp $(TARGETDIR)/$(TARGET) $(BINDIR)/
