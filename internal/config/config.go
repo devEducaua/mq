@@ -102,7 +102,15 @@ func ParseConfig() (Config, error) {
 }
 
 func GetBaseDir() (string, error) {
+	// os.UserConfigDir();
 	xdgDir := os.Getenv("XDG_CONFIG_HOME");
+	if xdgDir == "" {
+		home, err := os.UserHomeDir();
+		if err != nil {
+			return "", err;
+		}
+		xdgDir = filepath.Join(home, ".config");
+	}
 
 	path := filepath.Join(xdgDir, "mq");
 	if err := os.MkdirAll(path, 0755); err != nil {
