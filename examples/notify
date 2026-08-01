@@ -1,5 +1,8 @@
 #!/bin/sh
 
+exec >>/tmp/notify.log 2>&1
+set -x
+
 COVERPATH="$1"
 ARTIST="$2"
 TRACK="$3"
