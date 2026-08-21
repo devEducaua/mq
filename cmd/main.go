@@ -191,7 +191,25 @@ func parseCommandLineArguments(argv []string) error {
 			return fmt.Errorf("command `%v` needs a arguments: albumpath", command);
 		}
 
-		uri := mpd.EscapeMpd(argv[1]);
+		f := make(flags.Flags);
+
+		var noAlias bool;
+
+		f.Var("no-alias", "n", &noAlias);
+
+		if err := f.Parse(argv); err != nil {
+			return err;
+		}
+
+		var uri string = argv[len(argv)-1];
+		if !noAlias && strings.HasPrefix(uri, ":") {
+			uri, err = commands.ReadAlias(uri[1:]);
+			if err != nil {
+				return err;
+			}
+		}
+
+		uri = mpd.EscapeMpd(uri);
 		req := fmt.Sprintf("listallinfo %v", uri);
 		resp, err := mpd.Request(req);
 		if err != nil {
