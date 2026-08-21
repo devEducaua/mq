@@ -37,7 +37,6 @@ func PrintFormattedQueue(queue []mpd.Song) error {
 	return nil;
 }
 
-
 func PrintFormattedStatus(plainResponse string) error {
 	current, err := mpd.GetCurrentSong();
 	if err != nil {

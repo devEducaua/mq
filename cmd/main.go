@@ -186,6 +186,26 @@ func parseCommandLineArguments(argv []string) error {
 			return err;
 		}
 		fmt.Println(resp);
+	case "count":
+		if len(argv) < 2 {
+			return fmt.Errorf("command `%v` needs a arguments: albumpath", command);
+		}
+
+		uri := mpd.EscapeMpd(argv[1]);
+		req := fmt.Sprintf("listallinfo %v", uri);
+		resp, err := mpd.Request(req);
+		if err != nil {
+			return err;
+		}
+		songs, err := mpd.ParseInfoResponse(resp);
+		if err != nil {
+			return err;
+		}
+		count := 0;
+		for i := range songs {
+			count += songs[i].Time;
+		}
+		fmt.Println(commands.FormatDuration(float64(count)));
 	case "--help":
 		err = commands.RunExternalCommand(true, "man", "mq(1)");
 	default:
