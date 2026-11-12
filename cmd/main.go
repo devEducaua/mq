@@ -82,6 +82,34 @@ func parseCommandLineArguments(argv []string) error {
 		uri = mpd.EscapeMpd(uri);
 		req := fmt.Sprintf("add %v", uri);
 		err = mpd.RequestWithoutResponse(req);
+	case "clearadd":
+		if len(argv) < 2 {
+			return errors.New("command clearadd needs a argument: URI");
+		}
+
+		f := make(flags.Flags);
+
+		var noAlias bool;
+		f.Var("no-alias", "n", &noAlias);
+		if err := f.Parse(argv); err != nil {
+			return err;
+		}
+
+		var uri string = argv[len(argv)-1];
+		if !noAlias && strings.HasPrefix(uri, ":") {
+			uri, err = commands.ReadAlias(uri[1:]);
+			if err != nil {
+				return err;
+			}
+		}
+
+		err = mpd.RequestWithoutResponse("clear");
+		if err != nil {
+			return err;
+		}
+		uri = mpd.EscapeMpd(uri);
+		req := fmt.Sprintf("add %v", uri);
+		err = mpd.RequestWithoutResponse(req);
 	case "see":
 		input := "/";
 		if len(argv) == 2 {
