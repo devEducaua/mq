@@ -41,20 +41,20 @@ func parseCommandLineArguments(argv []string) error {
 	case "consume", "single", "random", "repeat":
 		var mode string;
 		if len(argv) == 2 {
-			mode = argv[1];
+			mode = lastArg(argv);
 		}
 		err = commands.ChangeState(command, mode);
 	case "delete", "del":
 		if len(argv) < 2 {
 			return errors.New("command `delete` needs a argument: song id");
 		}
-		req := fmt.Sprintf("delete %v", argv[1]);
+		req := fmt.Sprintf("delete %v", lastArg(argv));
 		err = mpd.RequestWithoutResponse(req);
 	case "play":
 		if len(argv) < 2 {
 			return errors.New("command play needs a argument: song id");
 		}
-		req := fmt.Sprintf("play %v", argv[1]);
+		req := fmt.Sprintf("play %v", lastArg(argv));
 		err = mpd.RequestWithoutResponse(req);
 	case "add":
 		if len(argv) < 2 {
@@ -64,14 +64,12 @@ func parseCommandLineArguments(argv []string) error {
 		f := make(flags.Flags);
 
 		var noAlias bool;
-
 		f.Var("no-alias", "n", &noAlias);
-
 		if err := f.Parse(argv); err != nil {
 			return err;
 		}
 
-		var uri string = argv[len(argv)-1];
+		var uri string = lastArg(argv);
 		if !noAlias && strings.HasPrefix(uri, ":") {
 			uri, err = commands.ReadAlias(uri[1:]);
 			if err != nil {
@@ -95,7 +93,7 @@ func parseCommandLineArguments(argv []string) error {
 			return err;
 		}
 
-		var uri string = argv[len(argv)-1];
+		var uri string = lastArg(argv);
 		if !noAlias && strings.HasPrefix(uri, ":") {
 			uri, err = commands.ReadAlias(uri[1:]);
 			if err != nil {
@@ -113,7 +111,7 @@ func parseCommandLineArguments(argv []string) error {
 	case "see":
 		input := "/";
 		if len(argv) == 2 {
-			input = argv[1];
+			input = lastArg(argv);
 		}
 		err = commands.SeeCommand(input);
 
@@ -124,7 +122,7 @@ func parseCommandLineArguments(argv []string) error {
 			return fmt.Errorf("command `%v` needs two arguments: `from` and `to` ", command);
 		}
 		from := argv[1];
-		to := argv[2];
+		to := lastArg(argv);
 		req := fmt.Sprintf("move %v %v", from, to);
 		err = mpd.RequestWithoutResponse(req);
 	case "status":
@@ -174,37 +172,18 @@ func parseCommandLineArguments(argv []string) error {
 			return err;
 		}
 
-		value := argv[len(argv)-1];
+		value := lastArg(argv);
 		err = commands.Find(tag, expr, value, caseSensitive, not);
 	case "alias":
-		f := make(flags.Flags);
-
-		var (
-			add bool
-			list bool
-		)
-
-		f.Var("add", "a", &add);
-		f.Var("list", "l", &list);
-
-		if err := f.Parse(argv); err != nil {
-			return err;
+		if len(argv) < 2 {
+			return commands.ListAliases();
 		}
-
-		switch {
-		case add:
-			if len(argv) < 3 {
-				return fmt.Errorf("command `%v --add` needs two arguments: `from` and `to` ", command);
-			}
-			original := argv[2];
-			alias := argv[3];
-
-			err = commands.AddAlias(original, alias);
-		case list:
-			err = commands.ListAliases();
-		default:
-			return fmt.Errorf("alias need or `--add` or `--list`"); // TODO: put error here.
+		if len(argv) >= 3 {
+			original := argv[1];
+			alias := argv[2];
+			return commands.AddAlias(original, alias);
 		}
+		return fmt.Errorf("command `%v` needs two arguments: `from` and `to` to add an alias", command);
 	case "plain":
 		if len(argv) < 2 {
 			return fmt.Errorf("command `%v` needs a arguments: request", command);
@@ -263,5 +242,9 @@ func parseCommandLineArguments(argv []string) error {
 	}
 	
 	return nil;
+}
+
+func lastArg(argv []string) string {
+	return argv[len(argv)-1];
 }
 
