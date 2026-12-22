@@ -14,6 +14,7 @@ type Song struct {
 	Artist string
 	Title string
 	Album string
+	AlbumArtist string
 	Date string
 	Time int
 	Duration int
@@ -133,6 +134,8 @@ func ParseInfoResponse(plainResponse string) ([]Song, error) {
 			s.File = value;
 		case "Artist":
 			s.Artist = value;
+		case "AlbumArtist":
+			s.AlbumArtist = value;
 		case "Title":
 			s.Title = value;
 		case "Album":
