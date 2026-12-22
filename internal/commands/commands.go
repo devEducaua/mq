@@ -39,11 +39,11 @@ func ChangeState(state string, newMode string) error {
 		case "0":
 			mode = "1";
 		case "1":
-			mode = "oneshot";
-		case "oneshot":
-			if state != "consume" && state != "single" {
-				return fmt.Errorf("oneshot option is only for consume and single states");
+			mode = "0";
+			if state == "consume" || state == "single" {
+				mode = "oneshot"
 			}
+		case "oneshot":
 			mode = "0";
 		}
 	}
