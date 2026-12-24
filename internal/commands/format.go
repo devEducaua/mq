@@ -32,7 +32,11 @@ func PrintFormattedQueue(queue []mpd.Song) error {
 		if s.File == current.File {
 			marker = "*";
 		}
-		fmt.Printf("%-4v%1s %-5v %-*s - %-*s - %-*s\n", s.Pos, marker, FormatDuration(float64(s.Time)), maxTitleLength, s.Title, maxAlbumLength, s.Album, maxArtistLength, s.AlbumArtist);
+		artist := s.AlbumArtist;
+		if artist == "" {
+			artist = s.Artist;
+		}
+		fmt.Printf("%-4v%1s %-5v %-*s - %-*s - %-*s\n", s.Pos, marker, FormatDuration(float64(s.Time)), maxTitleLength, s.Title, maxAlbumLength, s.Album, maxArtistLength, artist);
 	}
 	return nil;
 }
